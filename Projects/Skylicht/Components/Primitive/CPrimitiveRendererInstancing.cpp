@@ -322,6 +322,13 @@ namespace Skylicht
 			if (!shader->isOpaque() != isTransparent)
 				continue;
 
+			// Groups can share a mesh, so bind this group's buffers before drawing it.
+			IShaderInstancing* instancing = shader->getInstancing(vertexType);
+			instancing->applyInstancing(mesh, group->Buffer->Instancing, group->Buffer->Transform);
+			if (mesh->IndirectLightingMesh)
+				instancing->applyInstancingForRenderLighting(mesh->IndirectLightingMesh,
+					group->Buffer->IndirectLighting, group->Buffer->Transform);
+
 			CShaderMaterial::setMaterial(list[0]->Material);
 
 			for (u32 i = 0, n = mesh->MeshBuffers.size(); i < n; i++)
