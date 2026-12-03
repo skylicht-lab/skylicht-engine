@@ -120,6 +120,9 @@ namespace Skylicht
 		{
 			CGUIEditor::onUpdateValue(object);
 
+			// need update transform and rect
+			m_gui->invalidate();
+
 			if (m_subjectPath)
 			{
 				m_subjectPath->set(m_gui->getPath());
