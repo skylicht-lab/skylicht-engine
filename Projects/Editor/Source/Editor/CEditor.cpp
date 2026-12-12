@@ -33,6 +33,10 @@ https://github.com/skylicht-lab/skylicht-engine
 #include "Space/Scene/CSpaceScene.h"
 #include "Space/Assets/CSpaceAssets.h"
 #include "Space/Console/CSpaceConsole.h"
+#ifdef BUILD_SKYLICHT_NETWORK
+#include "Space/HttpApi/CSpaceHttpApi.h"
+#include "HttpServer/CHttpServer.h"
+#endif
 #include "Space/Property/CSpaceProperty.h"
 #include "Space/Hierarchy/CSpaceHierarchy.h"
 #include "Space/LoadScene/CSpaceLoadScene.h"
@@ -124,6 +128,9 @@ namespace Skylicht
 
 		CEditor::~CEditor()
 		{
+#ifdef BUILD_SKYLICHT_NETWORK
+			CHttpServer::releaseInstance();
+#endif
 			CSceneController::getInstance()->deleteScene();
 			CGUIDesignController::getInstance()->deleteScene();
 
@@ -151,6 +158,10 @@ namespace Skylicht
 
 		void CEditor::update()
 		{
+#ifdef BUILD_SKYLICHT_NETWORK
+			if (CHttpServer::getInstance())
+				CHttpServer::getInstance()->update();
+#endif
 			m_assetWatcher->update();
 
 			Editor::CAssetManager::getInstance()->update();
@@ -545,6 +556,9 @@ namespace Skylicht
 			m_menuWindowItems.push_back(submenu->addItem(L"Scene"));
 			m_menuWindowItems.push_back(submenu->addItem(L"Hierarchy"));
 			m_menuWindowItems.push_back(submenu->addItem(L"Console"));
+#ifdef BUILD_SKYLICHT_NETWORK
+			m_menuWindowItems.push_back(submenu->addItem(L"Http API"));
+#endif
 			m_menuWindowItems.push_back(submenu->addItem(L"GUI Design"));
 			m_menuWindowItems.push_back(submenu->addItem(L"GUI Hierarchy"));
 			m_menuWindowItems.push_back(submenu->addItem(L"Particle"));
@@ -672,6 +686,12 @@ namespace Skylicht
 			{
 				ret = new CSpaceConsole(window, this);
 			}
+#ifdef BUILD_SKYLICHT_NETWORK
+			else if (workspace == L"Http API")
+			{
+				ret = new CSpaceHttpApi(window, this);
+			}
+#endif
 			else if (workspace == L"Property")
 			{
 				ret = new CSpaceProperty(window, this);

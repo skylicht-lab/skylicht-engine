@@ -24,9 +24,8 @@ https://github.com/skylicht-lab/skylicht-engine
 
 #pragma once
 
-// Irrlicht Engine
-#include <irrlicht.h>
-#include <irrOS.h>
+// Irrlicht Engine & Skylicht Engine
+#include "SkylichtHeader.h"
 
 // Override new operator for msvc MT, MTd
 #include "NewOperator.h"

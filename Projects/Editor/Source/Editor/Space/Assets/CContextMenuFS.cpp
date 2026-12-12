@@ -23,6 +23,9 @@ https://github.com/skylicht-lab/skylicht-engine
 */
 
 #include "pch.h"
+#if defined(WIN32)
+#include <shellapi.h>
+#endif
 #include "CContextMenuFS.h"
 #include "CSpaceAssets.h"
 #include "Utils/CStringImp.h"
