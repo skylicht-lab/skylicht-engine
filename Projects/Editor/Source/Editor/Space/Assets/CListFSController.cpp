@@ -23,6 +23,9 @@ https://github.com/skylicht-lab/skylicht-engine
 */
 
 #include "pch.h"
+#if defined(WIN32)
+#include <shellapi.h>
+#endif
 #include "CListFSController.h"
 #include "CTreeFSController.h"
 #include "CSearchAssetController.h"
