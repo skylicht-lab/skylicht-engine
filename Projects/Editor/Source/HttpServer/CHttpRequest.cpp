@@ -70,6 +70,69 @@ namespace Skylicht
 			}
 		}
 
+
+		bool CHttpRequest::getQueryParam(const std::string& name, std::string& value) const
+		{
+			value.clear();
+			std::size_t query = Target.find('?');
+			if (query == std::string::npos)
+				return false;
+
+			auto decode = [](const std::string& text, std::string& result)
+				{
+					result.clear();
+					for (std::size_t i = 0; i < text.size(); ++i)
+					{
+						char c = text[i];
+						if (c == '%')
+						{
+							if (i + 2 >= text.size())
+								return false;
+							auto hex = [](char digit)
+								{
+									return digit >= '0' && digit <= '9' ? digit - '0' :
+										digit >= 'a' && digit <= 'f' ? digit - 'a' + 10 :
+										digit >= 'A' && digit <= 'F' ? digit - 'A' + 10 : -1;
+								};
+							int high = hex(text[i + 1]);
+							int low = hex(text[i + 2]);
+							if (high < 0 || low < 0 || (high == 0 && low == 0))
+								return false;
+							c = static_cast<char>(high * 16 + low);
+							i += 2;
+						}
+						else if (c == '+')
+							c = ' ';
+						result += c;
+					}
+					return true;
+				};
+
+			std::size_t start = query + 1;
+			while (start < Target.size())
+			{
+				std::size_t end = Target.find('&', start);
+				if (end == std::string::npos)
+					end = Target.size();
+				std::size_t equal = Target.find('=', start);
+				if (equal == std::string::npos || equal > end)
+					equal = end;
+				std::string key;
+				if (!decode(Target.substr(start, equal - start), key))
+					return false;
+				if (key == name)
+				{
+					std::string decoded;
+					if (!decode(equal < end ? Target.substr(equal + 1, end - equal - 1) : "", decoded))
+						return false;
+					value = decoded;
+					return true;
+				}
+				start = end + 1;
+			}
+			return false;
+		}
+
 		CHttpRequest::EParseResult CHttpRequest::append(const char* data, std::size_t size)
 		{
 			if (size > MaxBufferSize - m_buffer.size())

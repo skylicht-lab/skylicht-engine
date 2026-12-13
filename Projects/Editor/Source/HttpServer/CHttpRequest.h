@@ -67,13 +67,19 @@ namespace Skylicht
 			bool m_chunked = false;
 
 			EParseResult parse();
+
 			EParseResult parseChunked();
 
 		public:
+			// Read a URL-decoded query parameter from Target; false if absent or malformed.
+			bool getQueryParam(const std::string& name, std::string& value) const;
+
 			// Accumulate TCP fragments; complete means both header and body are available.
 			EParseResult append(const char* data, std::size_t size);
+
 			// Release the current request and parse the next buffered request, if any.
 			EParseResult next();
+
 			bool hasPendingData() const { return !m_buffer.empty(); }
 		};
 	}

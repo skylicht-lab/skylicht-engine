@@ -251,6 +251,15 @@ namespace Skylicht
 		 */
 		void applyGUIScale(float widthOrHeight = 1.0f);
 
+		/** @brief Apply GUI scaling for an explicit output size, such as a render target. */
+		void applyGUIScale(float widthOrHeight, const core::dimension2du& outputSize);
+
+		/** @brief Get the active width/height scaling blend, or -1 when GUI scaling is disabled. */
+		inline float getGUIScale() const
+		{
+			return m_haveScaleGUI ? m_scaleGUI : -1.0f;
+		}
+
 		/**
 		 * @brief Reset the GUI scaling to default (no scale).
 		 */

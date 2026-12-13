@@ -27,15 +27,33 @@ https://github.com/skylicht-lab/skylicht-engine
 #ifdef BUILD_SKYLICHT_NETWORK
 
 #include "HttpServer/CHttpResponse.h"
+#include "HttpServer/CHttpRequest.h"
 #include "HttpServer/CHttpRoute.h"
 #include "Serializable/CObjectSerializable.h"
+#include "CMemoryWriter.h"
 
 namespace Skylicht
 {
 	namespace Editor
 	{
+		// Parse a decimal integer with an optional sign; reject whitespace, trailing data and overflow.
+		// Leave value unchanged on failure.
+		bool tryParseInt(const std::string& text, int& value);
+
+		// Keep value as the default when the parameter is absent; return false for invalid input.
+		bool getQueryInt(const CHttpRequest& request, const char* name, int& value);
+
+		// Parse a finite float; reject whitespace, trailing data and overflow.
+		bool tryParseFloat(const std::string& text, float& value);
+
+		// Keep value as the default when the parameter is absent.
+		bool getQueryFloat(const CHttpRequest& request, const char* name, float& value);
+
 		// Serialize the object as XML with a BOM and copy it into a 200 XML response.
 		void setResponse(CHttpResponse& response, CObjectSerializable* object);
+
+		// Copy XML bytes, including the BOM, into a 200 XML response.
+		void setResponse(CHttpResponse& response, CMemoryWriter* file);
 
 		// Copy each output property's name and description into the route metadata.
 		void getOutputDescription(CHttpRoute* route, CObjectSerializable* outputData);

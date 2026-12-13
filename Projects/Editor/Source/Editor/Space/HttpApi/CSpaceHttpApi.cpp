@@ -29,6 +29,8 @@ https://github.com/skylicht-lab/skylicht-engine
 
 #include "HttpServer/CHttpServer.h"
 #include "AIAgent/ServiceEditor.h"
+#include "AIAgent/ServiceScene.h"
+#include "AIAgent/ServiceGUI.h"
 #include "Utils/CStringImp.h"
 #include <sstream>
 
@@ -42,6 +44,8 @@ namespace Skylicht
 		{
 			CHttpServer* server = CHttpServer::createGetInstance();
 			initServiceEditor();
+			initServiceScene();
+			initServiceGUI();
 
 			GUI::CToolbar* toolbar = new GUI::CToolbar(window);
 

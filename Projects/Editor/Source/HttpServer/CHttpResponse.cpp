@@ -64,6 +64,17 @@ namespace Skylicht
 			return *this;
 		}
 
+		CHttpResponse& CHttpResponse::setBodyBinary(const void* data, std::size_t size, const std::string& contentType)
+		{
+			if (size)
+				m_body.assign(static_cast<const char*>(data), size);
+			else
+				m_body.clear();
+			setParam("Content-Type", contentType);
+			setParam("Content-Length", std::to_string(m_body.size()));
+			return *this;
+		}
+
 		std::string CHttpResponse::getStatusText() const
 		{
 			const char* reason = "";

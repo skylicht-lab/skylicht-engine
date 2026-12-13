@@ -85,6 +85,9 @@ namespace Skylicht
 
 			void openGUI(const char* path);
 
+			// Caller owns the image. Render the current canvas as a runtime UI preview.
+			video::IImage* renderImage(u32 width, u32 height, float scaleGUI);
+
 		protected:
 
 			void newGUIScene();

@@ -150,6 +150,9 @@ namespace Skylicht
 
 			virtual void onRender(GUI::CBase* base);
 
+			// Caller owns the returned image. Called on the editor thread, before GUI rendering.
+			video::IImage* renderImage(u32 width, u32 height);
+
 			virtual void onMouseMoved(GUI::CBase* base, float x, float y, float deltaX, float deltaY);
 
 			virtual void onLeftMouseClick(GUI::CBase* base, float x, float y, bool down);

@@ -44,6 +44,7 @@ namespace Skylicht
 			CHttpResponse& status(int code);
 			CHttpResponse& setParam(const std::string& param, const std::string& value);
 			CHttpResponse& setBodyText(const std::string& text);
+			CHttpResponse& setBodyBinary(const void* data, std::size_t size, const std::string& contentType);
 			std::string getStatusText() const;
 			std::string build(bool includeBody = true) const;
 		};

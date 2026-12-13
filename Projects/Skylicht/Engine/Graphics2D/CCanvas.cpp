@@ -449,21 +449,26 @@ namespace Skylicht
 
 	void CCanvas::applyGUIScale(float widthOrHeight)
 	{
-		if (m_defaultRect.getWidth() == 0.0f || m_defaultRect.getHeight() == 0.0f)
+		applyGUIScale(widthOrHeight, CGraphics2D::getInstance()->getScreenSize());
+	}
+
+	void CCanvas::applyGUIScale(float widthOrHeight, const core::dimension2du& outputSize)
+	{
+		if (m_defaultRect.getWidth() <= 0.0f || m_defaultRect.getHeight() <= 0.0f ||
+			outputSize.Width == 0 || outputSize.Height == 0)
 			return;
 
 		float s = core::clamp(widthOrHeight, 0.0f, 1.0f);
 		m_scaleGUI = s;
 		m_haveScaleGUI = true;
 
-		CGraphics2D* g = CGraphics2D::getInstance();
-		float screenW = (float)g->getScreenSize().Width;
-		float screenH = (float)g->getScreenSize().Height;
+		float screenW = (float)outputSize.Width;
+		float screenH = (float)outputSize.Height;
 
 		float sw = screenW / m_defaultRect.getWidth();
 		float sh = screenH / m_defaultRect.getHeight();
 
-		float scale = sw + (sh - sw) * widthOrHeight;
+		float scale = sw + (sh - sw) * s;
 		float w = screenW / scale;
 		float h = screenH / scale;
 

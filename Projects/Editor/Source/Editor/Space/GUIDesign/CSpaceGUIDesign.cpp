@@ -641,6 +641,85 @@ namespace Skylicht
 			}
 		}
 
+		video::IImage* CSpaceGUIDesign::renderImage(u32 width, u32 height, float scaleGUI)
+		{
+			CGUIDesignController* controller = CGUIDesignController::getInstance();
+			CCanvas* canvas = controller ? controller->getCanvas() : NULL;
+			CCamera* camera = controller ? controller->getCamera() : NULL;
+			CGUIElement* root = canvas ? canvas->getRootElement() : NULL;
+			if (!m_scene || !root || !camera || !width || !height ||
+				canvas->getDefaultRect().getWidth() <= 0.0f || canvas->getDefaultRect().getHeight() <= 0.0f)
+				return NULL;
+
+			IVideoDriver* driver = getVideoDriver();
+			ITexture* target = driver->addRenderTargetTexture(core::dimension2du(width, height), "HttpGUIPNG", video::ECF_A8R8G8B8);
+			if (!target)
+				return NULL;
+
+			core::recti viewport = driver->getViewPort();
+			core::rectf rect = root->getRect();
+			core::vector3df position = root->getPosition();
+			core::vector3df rootScale = root->getScale();
+			core::matrix4 world = canvas->getRenderWorldTransform();
+			bool drawOutline = canvas->DrawOutline;
+			float previousGUIScale = canvas->getGUIScale();
+
+			driver->enableScissor(false);
+			driver->setRenderTarget(target, true, true, SColor(0, 0, 0, 0));
+			driver->setViewPort(core::recti(0, 0, width, height));
+			camera->setOrthoUISize((float)width, (float)height);
+			camera->enableCustomOrthoUISize(true);
+			camera->recalculateProjectionMatrix();
+			camera->endUpdate();
+			root->setPosition(core::vector3df(0.0f, 0.0f, 0.0f));
+			root->setRect(core::rectf(0.0f, 0.0f, rect.getWidth(), rect.getHeight()));
+			canvas->applyGUIScale(scaleGUI, core::dimension2du(width, height));
+
+			// Use the runtime GUI draw path for this canvas only, without designer overlays.
+			CGraphics2D* graphics = CGraphics2D::getInstance();
+			graphics->beginRenderGUI(camera->getProjectionMatrix(), camera->getViewMatrix());
+			core::matrix4 renderWorld = root->getRelativeTransform();
+			driver->setTransform(video::ETS_WORLD, renderWorld);
+			canvas->setRenderWorldTransform(renderWorld);
+			canvas->DrawOutline = false;
+			canvas->render(camera);
+			canvas->DrawOutline = drawOutline;
+			graphics->endRenderGUI();
+			driver->setRenderTarget(NULL, false, false);
+
+			video::IImage* image = NULL;
+			void* data = target->lock(video::ETLM_READ_ONLY);
+			if (data)
+			{
+				image = driver->createImageFromData(target->getColorFormat(), target->getSize(), data);
+				if (image)
+				{
+					if (driver->getDriverType() == video::EDT_DIRECT3D11)
+						image->swapBG();
+#if defined(MACOS) || defined(IOS)
+					image->swapBG();
+#endif
+				}
+				target->unlock();
+			}
+			driver->removeTexture(target);
+			if (previousGUIScale >= 0.0f)
+				canvas->applyGUIScale(previousGUIScale);
+			else
+				canvas->resetGUIScale();
+			root->setPosition(position);
+			root->setRect(rect);
+			root->setScale(rootScale);
+			canvas->updateEntities();
+			canvas->setRenderWorldTransform(world);
+			camera->setOrthoUISize(m_view->width() / m_guiScale, m_view->height() / m_guiScale);
+			camera->recalculateProjectionMatrix();
+			camera->endUpdate();
+			driver->enableScissor(true);
+			driver->setViewPort(viewport);
+			return image;
+		}
+
 		void CSpaceGUIDesign::onRender(GUI::CBase* base)
 		{
 			// flush 2d gui

@@ -808,6 +808,61 @@ namespace Skylicht
 			CSceneController::getInstance()->refresh();
 		}
 
+		video::IImage* CSpaceScene::renderImage(u32 width, u32 height)
+		{
+			if (!m_scene || !m_editorCamera || !m_renderEnabled)
+				return NULL;
+
+			if (m_renderRP == NULL)
+				initRenderPipeline((float)width, (float)height);
+			if (m_renderRP == NULL)
+				return NULL;
+
+			IVideoDriver* driver = getVideoDriver();
+			ITexture* target = driver->addRenderTargetTexture(core::dimension2du(width, height), "HttpScenePNG", video::ECF_A8R8G8B8);
+			if (!target)
+				return NULL;
+
+			core::recti viewport = driver->getViewPort();
+			float aspect = m_editorCamera->getAspect();
+			auto renderSize = m_renderSize;
+			driver->enableScissor(false);
+			initRenderPipeline((float)width, (float)height);
+			driver->setRenderTarget(target, true, true);
+			m_editorCamera->endUpdate();
+			m_handlesRenderer->setEnable(false);
+			if (m_rp == CSpaceScene::Materials)
+				m_shadowMapRendering->setNextPipeLine(m_rendering);
+			else
+				m_shadowMapRendering->setNextPipeLine(m_lightRP);
+			m_renderRP->render(target, m_editorCamera, m_scene->getEntityManager(), core::recti(0, 0, width, height));
+			driver->setRenderTarget(NULL, false, false);
+
+			video::IImage* image = NULL;
+			void* data = target->lock(video::ETLM_READ_ONLY);
+			if (data)
+			{
+				image = driver->createImageFromData(target->getColorFormat(), target->getSize(), data);
+				if (image)
+				{
+					if (driver->getDriverType() == video::EDT_DIRECT3D11)
+						image->swapBG();
+#if defined(MACOS) || defined(IOS)
+					image->swapBG();
+#endif
+				}
+				target->unlock();
+			}
+			driver->removeTexture(target);
+			initRenderPipeline(renderSize.Width, renderSize.Height);
+			m_editorCamera->setAspect(aspect);
+			m_editorCamera->endUpdate();
+			m_handlesRenderer->setEnable(m_enableHandles);
+			driver->enableScissor(true);
+			driver->setViewPort(viewport);
+			return image;
+		}
+
 		void CSpaceScene::onRender(GUI::CBase* base)
 		{
 			if (m_renderRP != NULL)

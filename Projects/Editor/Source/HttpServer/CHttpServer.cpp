@@ -115,15 +115,6 @@ namespace Skylicht
 				writeLog("Invalid HTTP route. Provide a method and a path without a query string.");
 				return false;
 			}
-			for (unsigned char c : route->getMethod())
-			{
-				if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
-					(c >= '0' && c <= '9') || std::string("!#$%&'*+-.^_`|~").find(c) != std::string::npos))
-				{
-					writeLog("Invalid HTTP route method.");
-					return false;
-				}
-			}
 			for (const auto& existing : m_routes)
 			{
 				if (existing->getMethod() == route->getMethod() && existing->getPath() == route->getPath())
@@ -222,6 +213,22 @@ namespace Skylicht
 		{
 			if (!isRunning())
 				return false;
+			// Feed bounded chunks into the TCP queue (4 MB total), preserving response order.
+			for (auto& item : m_requests)
+			{
+				SRequest& request = item.second;
+				if (request.OutputOffset < request.Output.size())
+				{
+					std::size_t size = std::min<std::size_t>(1024 * 1024, request.Output.size() - request.OutputOffset);
+					if (send(item.first, request.Output.data() + request.OutputOffset, size))
+						request.OutputOffset += size;
+					if (request.OutputOffset == request.Output.size())
+					{
+						request.Output.clear();
+						request.OutputOffset = 0;
+					}
+				}
+			}
 			bool result = CTCPServer::update(maxReceivePackets, maxSendPackets);
 
 			// Keep-alive starts only after every queued response has been flushed.
@@ -238,7 +245,7 @@ namespace Skylicht
 						break;
 					}
 				}
-				if (pending)
+				if (pending || !request.second.Output.empty())
 					continue;
 				SRequest& state = request.second;
 				if (state.State == SRequest::EState::CloseAfterSend)
@@ -298,13 +305,7 @@ namespace Skylicht
 					response.setParam("Keep-Alive", "timeout=5");
 				writeLog(httpRequest.Method + " " + httpRequest.Target + " -> " + response.getStatusText() + " -> " + std::to_string(id));
 				// HEAD responses carry headers only, even for an unsupported method.
-				std::string data = response.build(httpRequest.Method != "HEAD");
-				if (!send(id, data.data(), data.size()))
-				{
-					writeLog("Failed to queue HTTP response.");
-					removeConnection(id);
-					return;
-				}
+				request.Output += response.build(httpRequest.Method != "HEAD");
 				if (request.State == SRequest::EState::CloseAfterSend)
 					return;
 				// Keep pipelined response order and retain any incomplete next request.

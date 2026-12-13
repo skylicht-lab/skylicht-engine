@@ -54,6 +54,8 @@ namespace Skylicht
 				CHttpRequest Request;
 				EState State = EState::Receiving;
 				irr::u64 IdleDeadline = 0;
+				std::string Output;
+				std::size_t OutputOffset = 0;
 			};
 
 			int m_port;
