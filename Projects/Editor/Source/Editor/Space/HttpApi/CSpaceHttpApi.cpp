@@ -28,6 +28,7 @@ https://github.com/skylicht-lab/skylicht-engine
 #ifdef BUILD_SKYLICHT_NETWORK
 
 #include "HttpServer/CHttpServer.h"
+#include "AIAgent/ServiceEditor.h"
 #include "Utils/CStringImp.h"
 #include <sstream>
 
@@ -40,6 +41,8 @@ namespace Skylicht
 			m_logRevision(static_cast<irr::u64>(-1))
 		{
 			CHttpServer* server = CHttpServer::createGetInstance();
+			initServiceEditor();
+
 			GUI::CToolbar* toolbar = new GUI::CToolbar(window);
 
 			GUI::CLabel* label = new GUI::CLabel(toolbar);

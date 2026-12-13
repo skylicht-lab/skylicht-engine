@@ -39,11 +39,6 @@ namespace Skylicht
 			CObjectSerializable* m_data;
 			bool m_startLoading;
 
-		protected:
-			GUI::CProgressBar* m_progressBar;
-
-			GUI::CLabel* m_statusText;
-
 		public:
 			CSpaceApplyTemplate(GUI::CWindow* window, CEditor* editor);
 

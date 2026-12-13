@@ -33,12 +33,20 @@ namespace Skylicht
 		class CSpaceLoading : public CSpace
 		{
 		protected:
+			GUI::CProgressBar* m_progressBar;
+			GUI::CLabel* m_statusText;
 			bool m_finished;
 
 		public:
 			CSpaceLoading(GUI::CWindow* window, CEditor* editor);
 
 			virtual ~CSpaceLoading();
+
+			// Normalized progress; spaces can override this for detailed progress.
+			virtual float getPercent() const
+			{
+				return m_progressBar ? m_progressBar->getPercent() : (m_finished ? 1.0f : 0.0f);
+			}
 
 			bool isFinished()
 			{

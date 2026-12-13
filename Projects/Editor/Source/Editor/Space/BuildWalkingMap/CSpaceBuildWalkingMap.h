@@ -41,9 +41,6 @@ namespace Skylicht
 			bool m_startLoading;
 
 		protected:
-			GUI::CProgressBar* m_progressBar;
-
-			GUI::CLabel* m_statusText;
 
 			Graph::CGraphComponent* m_component;
 

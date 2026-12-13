@@ -58,8 +58,6 @@ namespace Skylicht
 			};
 
 		protected:
-			GUI::CProgressBar* m_progressBar;
-			GUI::CLabel* m_statusText;
 
 			EBakeState m_state;
 

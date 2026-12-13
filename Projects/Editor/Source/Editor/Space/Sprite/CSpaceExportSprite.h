@@ -51,9 +51,6 @@ namespace Skylicht
 			};
 
 		protected:
-			GUI::CProgressBar* m_progressBar;
-
-			GUI::CLabel* m_statusText;
 
 			EImportState m_state;
 

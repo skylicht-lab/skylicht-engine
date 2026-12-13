@@ -32,6 +32,7 @@ https://github.com/skylicht-lab/skylicht-engine
 #include "Utils/CDateTimeUtils.h"
 #include <sstream>
 #include <exception>
+#include <algorithm>
 
 namespace Skylicht
 {
@@ -53,10 +54,47 @@ namespace Skylicht
 					m_requests.erase(connection->getID());
 				};
 
-			auto route = std::make_shared<CHttpRoute>("GET", "/");
-			route->OnResponse = [](const CHttpRequest& request, CHttpResponse& response)
+			CHttpRoute* route = new CHttpRoute("GET", "/");
+			route->Description = "List the registered editor APIs as Markdown documentation.";
+			route->Outputs.push_back("Markdown text describing each route, its inputs and its outputs.");
+			route->OnResponse = [this](const CHttpRequest&, CHttpResponse& response)
 				{
-					response.status(200).setBodyText("Skylicht Editor HTTP Server");
+					std::vector<CHttpRoute*> routes = m_routes;
+					std::sort(routes.begin(), routes.end(), [](const CHttpRoute* a, const CHttpRoute* b)
+						{
+							if (a->getPath() == b->getPath())
+								return a->getMethod() < b->getMethod();
+							return a->getPath() < b->getPath();
+						});
+
+					std::ostringstream document;
+					document << "# Skylicht Editor HTTP API\n\n";
+					for (const CHttpRoute* api : routes)
+					{
+						document << "## " << api->getMethod() << " " << api->getPath() << "\n\n";
+						if (!api->Description.empty())
+							document << api->Description << "\n\n";
+
+						if (!api->Inputs.empty())
+						{
+							document << "### Inputs\n\n";
+							for (const std::string& input : api->Inputs)
+								document << "- " << input << "\n";
+							document << "\n";
+						}
+
+						document << "### Outputs\n\n";
+						if (api->Outputs.empty())
+							document << "No output description provided.\n";
+						else
+						{
+							for (const std::string& output : api->Outputs)
+								document << "- " << output << "\n";
+						}
+						document << "\n\n";
+					}
+					response.status(200).setBodyText(document.str());
+					response.setParam("Content-Type", "text/markdown; charset=utf-8");
 				};
 			registerRoute(route);
 		}
@@ -64,9 +102,12 @@ namespace Skylicht
 		CHttpServer::~CHttpServer()
 		{
 			stop();
+			for (CHttpRoute* route : m_routes)
+				delete route;
+			m_routes.clear();
 		}
 
-		bool CHttpServer::registerRoute(const std::shared_ptr<CHttpRoute>& route)
+		bool CHttpServer::registerRoute(CHttpRoute* route)
 		{
 			if (!route || route->getMethod().empty() || route->getPath().empty() ||
 				route->getPath()[0] != '/' || route->getPath().find_first_of("?# \t\r\n") != std::string::npos)

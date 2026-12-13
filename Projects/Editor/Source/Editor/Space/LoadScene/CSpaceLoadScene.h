@@ -37,11 +37,6 @@ namespace Skylicht
 			std::string m_scenePath;
 			bool m_startLoading;
 
-		protected:
-			GUI::CProgressBar* m_progressBar;
-
-			GUI::CLabel* m_statusText;
-
 		public:
 			CSpaceLoadScene(GUI::CWindow* window, CEditor* editor);
 

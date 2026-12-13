@@ -47,6 +47,11 @@ namespace Skylicht
 
 				void setPercent(float percent);
 
+				float getPercent() const
+				{
+					return m_percent;
+				}
+
 			};
 		}
 	}

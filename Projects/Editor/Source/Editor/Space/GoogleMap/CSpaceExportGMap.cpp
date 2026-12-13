@@ -43,8 +43,6 @@ namespace Skylicht
 	{
 		CSpaceExportGMap::CSpaceExportGMap(GUI::CWindow* window, CEditor* editor) :
 			CSpaceLoading(window, editor),
-			m_progressBar(NULL),
-			m_statusText(NULL),
 			m_image(NULL),
 			m_state(None),
 			m_x1(0),
@@ -58,14 +56,6 @@ namespace Skylicht
 			m_gridSize(0),
 			m_retryDownload(0)
 		{
-			m_progressBar = new GUI::CProgressBar(window);
-			m_progressBar->dock(GUI::EPosition::Top);
-			m_progressBar->setMargin(GUI::SMargin(14.0f, 14.0, 14.0, 0.0f));
-
-			m_statusText = new GUI::CLabel(window);
-			m_statusText->dock(GUI::EPosition::Fill);
-			m_statusText->setMargin(GUI::SMargin(14.0f, 5.0, 14.0, 0.0f));
-			m_statusText->setWrapMultiline(true);
 			m_statusText->setString(L"Exporting...");
 
 			m_downloadThread = new CDownloadGMapThread();

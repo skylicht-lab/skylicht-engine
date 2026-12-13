@@ -30,7 +30,6 @@ https://github.com/skylicht-lab/skylicht-engine
 #include "Utils/CSingleton.h"
 #include "CHttpRequest.h"
 #include "CHttpRoute.h"
-#include <memory>
 #include <string>
 #include <vector>
 
@@ -59,7 +58,7 @@ namespace Skylicht
 
 			int m_port;
 			std::map<irr::u32, SRequest> m_requests;
-			std::vector<std::shared_ptr<CHttpRoute>> m_routes;
+			std::vector<CHttpRoute*> m_routes;
 			std::deque<std::string> m_logs;
 			irr::u64 m_logRevision;
 
@@ -72,9 +71,9 @@ namespace Skylicht
 			CHttpServer();
 			~CHttpServer() override;
 
-			// Retain shared ownership, including across stop/start. Reject duplicate method/path pairs.
-			bool registerRoute(const std::shared_ptr<CHttpRoute>& route);
-			const std::vector<std::shared_ptr<CHttpRoute>>& getRoutes() const { return m_routes; }
+			// Take ownership on success, including across stop/start. Caller owns rejected routes.
+			bool registerRoute(CHttpRoute* route);
+			const std::vector<CHttpRoute*>& getRoutes() const { return m_routes; }
 
 			bool setPort(int port);
 			int getPort() const { return m_port; }

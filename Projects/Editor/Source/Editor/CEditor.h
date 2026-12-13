@@ -77,6 +77,22 @@ namespace Skylicht
 
 			void update();
 
+			bool isWaiting() const
+			{
+				return m_importDialog != NULL || m_waitingDialog != NULL;
+			}
+
+			CSpace* getWaitingSpace()
+			{
+				return getWorkspace(m_waitingDialog ? m_waitingDialog : m_importDialog);
+			}
+
+			std::wstring getWaitingTask() const
+			{
+				GUI::CDialogWindow* dialog = m_waitingDialog ? m_waitingDialog : m_importDialog;
+				return dialog ? dialog->getCaption() : L"";
+			}
+
 			void initImportGUI(bool fromWatcher = false);
 
 			void initImportGUI(std::list<SFileNode*> files);

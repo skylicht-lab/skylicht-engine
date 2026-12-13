@@ -30,6 +30,7 @@ https://github.com/skylicht-lab/skylicht-engine
 #include "CHttpResponse.h"
 #include <functional>
 #include <string>
+#include <vector>
 
 namespace Skylicht
 {
@@ -43,6 +44,8 @@ namespace Skylicht
 
 		public:
 			std::string Description;
+			std::vector<std::string> Inputs;
+			std::vector<std::string> Outputs;
 
 			// Called synchronously on the editor thread. Do not retain these references.
 			std::function<void(const CHttpRequest&, CHttpResponse&)> OnResponse;
@@ -58,6 +61,7 @@ namespace Skylicht
 			}
 
 			const std::string& getMethod() const { return m_method; }
+
 			const std::string& getPath() const { return m_path; }
 		};
 	}
