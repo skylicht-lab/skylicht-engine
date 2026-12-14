@@ -1182,7 +1182,8 @@ namespace Skylicht
 
 				if (fileExt == "dae" ||
 					fileExt == "obj" ||
-					fileExt == "fbx")
+					fileExt == "fbx" ||
+					fileExt == "smesh")
 				{
 					CMeshExportSettings* setting = new CMeshExportSettings();
 					if (setting->load(meta.c_str()))

@@ -25,6 +25,7 @@ https://github.com/skylicht-lab/skylicht-engine
 #pragma once
 
 #include "AIAgent/DTO/CDTOEditor.h"
+#include "EOperationResult.h"
 
 namespace Skylicht
 {
@@ -33,6 +34,8 @@ namespace Skylicht
 		class CEditorOperations
 		{
 		public:
+			static EOperationResult checkReady();
+
 			static void getEditor(CDTOEditor& data);
 		};
 	}

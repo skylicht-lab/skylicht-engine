@@ -36,6 +36,9 @@ https://github.com/skylicht-lab/skylicht-engine
 #ifdef BUILD_SKYLICHT_NETWORK
 #include "Space/HttpApi/CSpaceHttpApi.h"
 #include "HttpServer/CHttpServer.h"
+#include "AIAgent/ServiceEditor.h"
+#include "AIAgent/ServiceScene.h"
+#include "AIAgent/ServiceGUI.h"
 #endif
 #include "Space/Property/CSpaceProperty.h"
 #include "Space/Hierarchy/CSpaceHierarchy.h"
@@ -410,6 +413,16 @@ namespace Skylicht
 
 			// init setting
 			CEditorSetting::createGetInstance()->load();
+
+#ifdef BUILD_SKYLICHT_NETWORK
+			CHttpServer* server = CHttpServer::createGetInstance();
+
+			initServiceEditor();
+			initServiceScene();
+			initServiceGUI();
+			if (CEditorSetting::getInstance()->StartHttpServer.get())
+				server->start();
+#endif
 
 			u32 x, y, w, h;
 			bool maximize = false;

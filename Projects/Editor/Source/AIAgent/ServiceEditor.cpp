@@ -40,6 +40,20 @@ namespace Skylicht
 			if (server == NULL)
 				return;
 
+			server->OnBeforeRequest = [](const CHttpRequest& request, CHttpResponse& response)
+				{
+					std::string path = request.Target.substr(0, request.Target.find('?'));
+					if (path == "/" || path == "/editor")
+						return true;
+
+					if (CEditorOperations::checkReady() == EOperationResult::Busy)
+					{
+						response.status(503).setBodyText("Busy: Editor is waiting");
+						return false;
+					}
+					return true;
+				};
+
 			CHttpRoute* route = new CHttpRoute("GET", "/editor");
 			route->Description = "Get the current editor paths and readiness";
 			CDTOEditor outputData;

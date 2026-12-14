@@ -28,9 +28,7 @@ https://github.com/skylicht-lab/skylicht-engine
 #ifdef BUILD_SKYLICHT_NETWORK
 
 #include "HttpServer/CHttpServer.h"
-#include "AIAgent/ServiceEditor.h"
-#include "AIAgent/ServiceScene.h"
-#include "AIAgent/ServiceGUI.h"
+#include "Editor/CEditorSetting.h"
 #include "Utils/CStringImp.h"
 #include <sstream>
 
@@ -42,10 +40,7 @@ namespace Skylicht
 			CSpace(window, editor),
 			m_logRevision(static_cast<irr::u64>(-1))
 		{
-			CHttpServer* server = CHttpServer::createGetInstance();
-			initServiceEditor();
-			initServiceScene();
-			initServiceGUI();
+			CHttpServer* server = CHttpServer::getInstance();
 
 			GUI::CToolbar* toolbar = new GUI::CToolbar(window);
 
@@ -93,9 +88,19 @@ namespace Skylicht
 			m_btnStart->OnPress = [this, server, readPort](GUI::CBase* base)
 				{
 					if (server->isRunning())
+					{
 						server->stop();
-					else if (server->setPort(readPort()))
-						server->start();
+
+						CEditorSetting* setting = CEditorSetting::getInstance();
+						setting->StartHttpServer.set(false);
+						setting->save();
+					}
+					else if (server->setPort(readPort()) && server->start())
+					{
+						CEditorSetting* setting = CEditorSetting::getInstance();
+						setting->StartHttpServer.set(true);
+						setting->save();
+					}
 					update();
 				};
 			update();

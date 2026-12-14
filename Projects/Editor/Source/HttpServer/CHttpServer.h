@@ -30,6 +30,7 @@ https://github.com/skylicht-lab/skylicht-engine
 #include "Utils/CSingleton.h"
 #include "CHttpRequest.h"
 #include "CHttpRoute.h"
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -69,6 +70,9 @@ namespace Skylicht
 
 		public:
 			DECLARE_SINGLETON(CHttpServer);
+
+			// Called before dispatch on the editor thread. Return false after setting a response to skip the route.
+			std::function<bool(const CHttpRequest&, CHttpResponse&)> OnBeforeRequest;
 
 			CHttpServer();
 			~CHttpServer() override;

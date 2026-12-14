@@ -23,6 +23,7 @@
 
 # Files
 /Assets/Window.xml
+/Assets/EditorSetting.xml
 
 # Build folder
 /Bin/

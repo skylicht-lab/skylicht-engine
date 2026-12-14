@@ -292,7 +292,30 @@ namespace Skylicht
 				else if (!valid)
 					response.status(400).setBodyText("bad request");
 				else
-					dispatchRequest(httpRequest, response);
+				{
+					try
+					{
+						// Copy the middleware so it can replace itself safely.
+						auto callback = OnBeforeRequest;
+						bool proceed = !callback || callback(httpRequest, response);
+						if (!getConnection(id))
+							return;
+						if (proceed)
+							dispatchRequest(httpRequest, response);
+					}
+					catch (const std::exception& error)
+					{
+						writeLog(std::string("HTTP middleware failed: ") + error.what());
+						response = CHttpResponse();
+						response.status(500).setBodyText("internal server error");
+					}
+					catch (...)
+					{
+						writeLog("HTTP middleware failed");
+						response = CHttpResponse();
+						response.status(500).setBodyText("internal server error");
+					}
+				}
 
 				// A route callback may stop the server and invalidate the connection state.
 				if (!getConnection(id))

@@ -30,58 +30,12 @@ https://github.com/skylicht-lab/skylicht-engine
 #include "CMemoryWriter.h"
 #include "HttpServer/CHttpServer.h"
 #include "Editor/SpaceController/CSceneController.h"
-#include "Utils/CStringImp.h"
+#include "Operations/CSceneOperations.h"
 
 namespace Skylicht
 {
 	namespace Editor
 	{
-		static void writeObjectHierarchy(io::IXMLWriter* writer, CGameObject* object)
-		{
-			if (object->isEditorObject())
-				return;
-
-			std::wstring type = CStringImp::convertUTF8ToUnicode(object->getTypeName());
-			std::wstring id = CStringImp::convertUTF8ToUnicode(object->getID().c_str());
-			std::wstring templateAsset = CStringImp::convertUTF8ToUnicode(object->getTemplateAsset());
-
-			core::array<core::stringw> names;
-			core::array<core::stringw> values;
-
-			auto addProperty = [&](const wchar_t* name, const wchar_t* value)
-				{
-					names.push_back(name);
-					values.push_back(value);
-				};
-
-			addProperty(L"type", type.c_str());
-			addProperty(L"name", object->getName());
-			addProperty(L"id", id.c_str());
-			addProperty(L"visible", object->isVisible() ? L"true" : L"false");
-			addProperty(L"lock", object->isSelfLock() ? L"true" : L"false");
-			addProperty(L"static", object->isStatic() ? L"true" : L"false");
-
-			if (!templateAsset.empty())
-				addProperty(L"templateAsset", templateAsset.c_str());
-
-			writer->writeElement(L"node", false, names, values);
-			writer->writeLineBreak();
-			for (int i = 0; i < object->getComponentCount(); ++i)
-			{
-				std::wstring name = CStringImp::convertUTF8ToUnicode(object->getComponentByPos(i)->getTypeName());
-				writer->writeElement(L"component", true, L"name", name.c_str());
-				writer->writeLineBreak();
-			}
-			if (object->isContainer())
-			{
-				CContainerObject* container = static_cast<CContainerObject*>(object);
-				for (CGameObject* child : *container->getChilds())
-					writeObjectHierarchy(writer, child);
-			}
-			writer->writeClosingTag(L"node");
-			writer->writeLineBreak();
-		}
-
 		void initServiceScene()
 		{
 			CHttpServer* server = CHttpServer::getInstance();
@@ -95,32 +49,14 @@ namespace Skylicht
 			route->Outputs.push_back("500: Cannot create XML writer; plain text response");
 			route->OnResponse = [](const CHttpRequest&, CHttpResponse& response)
 				{
-					CSceneController* controller = CSceneController::getInstance();
-					CScene* scene = controller ? controller->getScene() : NULL;
-					if (scene == NULL)
-					{
+					CMemoryWriter file;
+					EOperationResult result = CSceneOperations::getHierarchy(file);
+					if (result == EOperationResult::NotFound)
 						response.status(404).setBodyText("No current scene");
-						return;
-					}
-
-					CMemoryWriter* file = new CMemoryWriter();
-					io::IXMLWriter* writer = getIrrlichtDevice()->getFileSystem()->createXMLWriter(file);
-					if (writer == NULL)
-					{
-						file->drop();
+					else if (result == EOperationResult::WriterError)
 						response.status(500).setBodyText("Cannot create XML writer");
-						return;
-					}
-					writer->writeXMLHeader();
-					writer->writeElement(L"node", false, L"type", L"CScene", L"name", scene->getName());
-					writer->writeLineBreak();
-					for (int i = 0; i < scene->getZoneCount(); ++i)
-						writeObjectHierarchy(writer, scene->getZone(i));
-					writer->writeClosingTag(L"node");
-					writer->writeLineBreak();
-					writer->drop();
-					setResponse(response, file);
-					file->drop();
+					else
+						setResponse(response, &file);
 				};
 
 			if (!server->registerRoute(route))
@@ -186,23 +122,12 @@ namespace Skylicht
 						response.status(400).setBodyText("Missing or invalid id query parameter");
 						return;
 					}
-					CSceneController* controller = CSceneController::getInstance();
-					CScene* scene = controller ? controller->getScene() : NULL;
-					CGameObject* object = scene ? scene->searchObjectInChildByID(id.c_str()) : NULL;
-					for (CGameObject* parent = object; parent != NULL; parent = parent->getParent())
-					{
-						if (parent->isEditorObject())
-						{
-							object = NULL;
-							break;
-						}
-					}
-					if (object == NULL)
+					CObjectSerializable* data = CSceneOperations::getGameObject(id.c_str());
+					if (data == NULL)
 					{
 						response.status(404).setBodyText("GameObject not found");
 						return;
 					}
-					CObjectSerializable* data = object->createSerializable();
 					setResponse(response, data);
 					delete data;
 				};

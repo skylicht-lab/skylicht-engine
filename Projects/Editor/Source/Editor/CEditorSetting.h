@@ -34,6 +34,7 @@ public:
 	CFloatProperty CameraMoveSpeed;
 	CFloatProperty CameraZoomSpeed;
 	CFloatProperty CameraRotateSpeed;
+	CBoolProperty StartHttpServer;
 
 public:
 	DECLARE_SINGLETON(CEditorSetting)

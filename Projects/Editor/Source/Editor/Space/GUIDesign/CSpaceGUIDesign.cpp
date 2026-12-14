@@ -712,8 +712,16 @@ namespace Skylicht
 			root->setScale(rootScale);
 			canvas->updateEntities();
 			canvas->setRenderWorldTransform(world);
-			camera->setOrthoUISize(m_view->width() / m_guiScale, m_view->height() / m_guiScale);
-			camera->recalculateProjectionMatrix();
+			if (m_view->width() > 0.0f &&
+				m_view->height() > 0.0f &&
+				m_guiScale > 0.0f)
+			{
+				camera->setOrthoUISize(
+					m_view->width() / m_guiScale,
+					m_view->height() / m_guiScale
+				);
+				camera->recalculateProjectionMatrix();
+			}
 			camera->endUpdate();
 			driver->enableScissor(true);
 			driver->setViewPort(viewport);

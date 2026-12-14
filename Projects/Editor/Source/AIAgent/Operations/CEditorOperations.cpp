@@ -34,6 +34,12 @@ namespace Skylicht
 {
 	namespace Editor
 	{
+		EOperationResult CEditorOperations::checkReady()
+		{
+			CEditor* editor = CEditor::getInstance();
+			return editor && editor->isWaiting() ? EOperationResult::Busy : EOperationResult::Success;
+		}
+
 		void CEditorOperations::getEditor(CDTOEditor& data)
 		{
 			CSceneController* scene = CSceneController::getInstance();

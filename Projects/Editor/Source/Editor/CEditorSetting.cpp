@@ -32,13 +32,15 @@ CEditorSetting::CEditorSetting() :
 	CameraNavigation(this, "cameraNavigation"),
 	CameraMoveSpeed(this, "cameraMoveSpeed"),
 	CameraZoomSpeed(this, "cameraZoomSpeed"),
-	CameraRotateSpeed(this, "cameraRotateSpeed")
+	CameraRotateSpeed(this, "cameraRotateSpeed"),
+	StartHttpServer(this, "startHttpServer")
 {
 	// default value
 	CameraNavigation.set(0);
 	CameraMoveSpeed.set(1.0f);
 	CameraZoomSpeed.set(1.0f);
 	CameraRotateSpeed.set(16.0f);
+	StartHttpServer.set(false);
 }
 
 CEditorSetting::~CEditorSetting()

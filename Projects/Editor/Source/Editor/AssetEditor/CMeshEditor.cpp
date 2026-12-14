@@ -174,5 +174,11 @@ namespace Skylicht
 
 		}
 
+		ASSET_EDITOR_REGISTER(CSMeshEditor, smesh);
+
+		CSMeshEditor::CSMeshEditor()
+		{
+
+		}
 	}
 }

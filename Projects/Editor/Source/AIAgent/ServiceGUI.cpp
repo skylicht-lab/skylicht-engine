@@ -30,27 +30,12 @@ https://github.com/skylicht-lab/skylicht-engine
 #include "CMemoryWriter.h"
 #include "HttpServer/CHttpServer.h"
 #include "Editor/SpaceController/CGUIDesignController.h"
-#include "Utils/CStringImp.h"
+#include "Operations/CGUIOperations.h"
 
 namespace Skylicht
 {
 	namespace Editor
 	{
-		static void writeElementHierarchy(io::IXMLWriter* writer, CGUIElement* element)
-		{
-			std::wstring id = CStringImp::convertUTF8ToUnicode(element->getID());
-			std::wstring name = CStringImp::convertUTF8ToUnicode(element->getName());
-			std::wstring type = CStringImp::convertUTF8ToUnicode(element->getTypeName());
-			writer->writeElement(L"node", false, L"type", type.c_str(), L"name", name.c_str(),
-				id.empty() ? NULL : L"id", id.empty() ? NULL : id.c_str(),
-				L"visible", element->isVisible() ? L"true" : L"false");
-			writer->writeLineBreak();
-			for (CGUIElement* child : element->getChilds())
-				writeElementHierarchy(writer, child);
-			writer->writeClosingTag(L"node");
-			writer->writeLineBreak();
-		}
-
 		void initServiceGUI()
 		{
 			CHttpServer* server = CHttpServer::getInstance();
@@ -64,27 +49,14 @@ namespace Skylicht
 			route->Outputs.push_back("500: Cannot create XML writer; plain text response");
 			route->OnResponse = [](const CHttpRequest&, CHttpResponse& response)
 				{
-					CGUIDesignController* controller = CGUIDesignController::getInstance();
-					Skylicht::CCanvas* canvas = controller ? controller->getCanvas() : NULL;
-					if (canvas == NULL || canvas->getRootElement() == NULL)
-					{
+					CMemoryWriter file;
+					EOperationResult result = CGUIOperations::getHierarchy(file);
+					if (result == EOperationResult::NotFound)
 						response.status(404).setBodyText("No current GUI canvas");
-						return;
-					}
-
-					CMemoryWriter* file = new CMemoryWriter();
-					io::IXMLWriter* writer = getIrrlichtDevice()->getFileSystem()->createXMLWriter(file);
-					if (writer == NULL)
-					{
-						file->drop();
+					else if (result == EOperationResult::WriterError)
 						response.status(500).setBodyText("Cannot create XML writer");
-						return;
-					}
-					writer->writeXMLHeader();
-					writeElementHierarchy(writer, canvas->getRootElement());
-					writer->drop();
-					setResponse(response, file);
-					file->drop();
+					else
+						setResponse(response, &file);
 				};
 
 			if (!server->registerRoute(route))
@@ -157,15 +129,12 @@ namespace Skylicht
 						response.status(400).setBodyText("Missing or invalid id query parameter");
 						return;
 					}
-					CGUIDesignController* controller = CGUIDesignController::getInstance();
-					Skylicht::CCanvas* canvas = controller ? controller->getCanvas() : NULL;
-					CGUIElement* object = canvas && canvas->getRootElement() ? canvas->getGUIByID(id.c_str()) : NULL;
-					if (object == NULL)
+					CObjectSerializable* data = CGUIOperations::getElement(id.c_str());
+					if (data == NULL)
 					{
 						response.status(404).setBodyText("GUI element not found");
 						return;
 					}
-					CObjectSerializable* data = object->createSerializable();
 					setResponse(response, data);
 					delete data;
 				};

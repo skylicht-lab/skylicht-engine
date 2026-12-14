@@ -73,5 +73,13 @@ namespace Skylicht
 
 			DECLARE_GETTYPENAME(CFbxMeshEditor)
 		};
+
+		class CSMeshEditor : public CMeshEditor
+		{
+		public:
+			CSMeshEditor();
+
+			DECLARE_GETTYPENAME(CSMeshEditor)
+		};
 	}
 }
